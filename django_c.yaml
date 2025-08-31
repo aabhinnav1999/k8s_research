@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: django-deployment-peaks
+spec:
+  replicas: 5
+  selector:
+    matchLabels:
+      app: django-app
+      scheduler: peaks
+  template:
+    metadata:
+      labels:
+        app: django-app
+        scheduler: peaks
+    spec:
+      containers:
+      - name: django-cont
+        image: aabhinnavdocker/django-demo-app:arm
+        resources:
+          limits:
+            memory: "128Mi"
+            cpu: "500m"
+          requests:
+            memory: "64Mi"
+            cpu: "250m"
+        ports:
+        - containerPort: 80
+      schedulerName: Peaks
