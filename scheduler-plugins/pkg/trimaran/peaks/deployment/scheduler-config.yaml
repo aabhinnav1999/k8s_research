@@ -1,0 +1,22 @@
+apiVersion: kubescheduler.config.k8s.io/v1
+kind: KubeSchedulerConfiguration
+leaderElection:
+  leaderElect: false
+profiles:
+- schedulerName: Peaks 
+  plugins:
+    preScore:
+      disabled:
+      - name: '*'
+    score:
+      enabled:
+      - name: Peaks
+      disabled:
+      - name: '*'
+  pluginConfig:
+    - name: Peaks
+      args:
+        WatcherAddress: http://load-watcher.loadwatcher.svc.cluster.local:2020
+        NodePowerModel: { "abhinav-worker-1": { "k0": 4984.93505859375, "k1": -11.997600555419922,"k2": -0.12040318548679352,}, "abhinav-worker-2": {"k0": 5046.15234375,"k1": -72.09417724609375,"k2": -0.3892623782157898,}}
+
+

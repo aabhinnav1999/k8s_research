@@ -1,0 +1,23 @@
+# syntax=docker/dockerfile:1.6
+ARG K8S_VERSION=v1.30.3   # <-- set this to match your cluster
+
+# Stage 1: fetch official ARM64 kube-scheduler
+FROM --platform=linux/arm64 alpine:3.20 AS fetch
+ARG K8S_VERSION
+RUN apk add --no-cache curl
+RUN curl -fsSL -o /kube-scheduler "https://dl.k8s.io/release/${K8S_VERSION}/bin/linux/arm64/kube-scheduler" \
+ && chmod +x /kube-scheduler
+
+# Stage 2: minimal ARM64 runtime
+FROM --platform=linux/arm64 alpine:3.20
+
+# Binary
+COPY --from=fetch /kube-scheduler /bin/kube-scheduler
+
+# Configs
+COPY ./scheduler-config.yaml /home/scheduler-config.yaml
+RUN mkdir -p /etc/kubernetes/peaks-power-model
+COPY ./peaks-power-model-config.json /etc/kubernetes/peaks-power-model/
+
+WORKDIR /bin
+ENTRYPOINT ["/bin/kube-scheduler"]

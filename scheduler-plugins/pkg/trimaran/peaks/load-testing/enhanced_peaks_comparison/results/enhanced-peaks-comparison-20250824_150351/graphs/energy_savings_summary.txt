@@ -1,0 +1,32 @@
+Enhanced Energy Usage Summary (Based on Kepler Metrics)
+=========================================
+
+Test completed at: 2025-08-24 15:16:07
+Test duration: 4.7 minutes
+
+Average energy usage rate (last 15 minutes):
+  Default Scheduler: 13843.00 Joules/interval
+  Custom Scheduler:  12894.41 Joules/interval
+
+Energy savings with PEAKS: 6.85%
+
+Energy breakdown by component (Joules/interval):
+  Default Scheduler:
+    DRAM:     562.42
+    Package:  4457.05
+    Platform: 2594.18
+    Other:    0.00
+
+  Custom Scheduler:
+    DRAM:     562.44
+    Package:  4458.05
+    Platform: 2598.93
+    Other:    0.00
+
+Node utilization observations:
+  Default Scheduler: Pods spread across nodes, leading to lower per-node utilization
+  Custom Scheduler: Pods packed on energy-efficient nodes, leading to higher utilization on fewer nodes
+
+Conclusion:
+  The Custom scheduler demonstrates potential energy savings by intelligently
+  placing and packing pods on energy-efficient nodes.

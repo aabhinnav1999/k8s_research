@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: peaks-deployment
+  labels:
+    app: cpu-stress
+    scheduler: peaks
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cpu-stress
+      scheduler: peaks
+  template:
+    metadata:
+      labels:
+        app: cpu-stress
+        scheduler: peaks
+    spec:
+      containers:
+      - name: cpu-stress
+        image: colinianking/stress-ng:latest
+        resources:
+          requests:
+            cpu: 100m
+            memory: 100Mi
+          limits:
+            cpu: 500m
+            memory: 200Mi
+        command: ["stress-ng"]
+        args: ["--cpu", "1", "--timeout", "3600s"]
+      # Use PEAKS scheduler
+      schedulerName: Peaks

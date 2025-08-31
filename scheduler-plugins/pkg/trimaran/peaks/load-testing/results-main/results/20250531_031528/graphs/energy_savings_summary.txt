@@ -1,0 +1,24 @@
+Energy Usage Summary (Based on Kepler Metrics)
+=========================================
+
+Test completed at: 2025-05-31 04:36:39
+Test duration: 20 minutes
+
+Average energy usage rate (last 15 minutes):
+  Default Scheduler: 826.60 Joules/interval
+  PEAKS Scheduler:   687.64 Joules/interval
+
+Energy savings with PEAKS: 16.81%
+
+Energy breakdown by component (Joules/interval):
+  Default Scheduler:
+    DRAM:     3187.57
+    Package:  51881.95
+    Platform: 3413.18
+    Other:    0.42
+
+  PEAKS Scheduler:
+    DRAM:     4388.50
+    Package:  64377.32
+    Platform: 3930.16
+    Other:    0.40

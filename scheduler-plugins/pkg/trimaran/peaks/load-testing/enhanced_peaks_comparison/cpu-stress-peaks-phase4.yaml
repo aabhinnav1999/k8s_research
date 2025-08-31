@@ -1,0 +1,26 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: cpu-stress-peaks-phase4
+spec:
+  template:
+    metadata:
+      labels:
+        app: cpu-stress-job
+        scheduler: peaks
+    spec:
+      containers:
+      - name: cpu-stress
+        image: colinianking/stress-ng:latest
+        resources:
+          requests:
+            cpu: 400m
+            memory: 100Mi
+          limits:
+            cpu: 800m
+            memory: 200Mi
+        command: ["stress-ng"]
+        args: ["--cpu", "4", "--timeout", "600s"]
+      restartPolicy: Never
+      schedulerName: Peaks
+  backoffLimit: 0

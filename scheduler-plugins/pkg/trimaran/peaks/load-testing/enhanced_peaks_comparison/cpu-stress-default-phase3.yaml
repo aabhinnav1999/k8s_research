@@ -1,0 +1,25 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: cpu-stress-default-phase3
+spec:
+  template:
+    metadata:
+      labels:
+        app: cpu-stress-job
+        scheduler: default
+    spec:
+      containers:
+      - name: cpu-stress
+        image: colinianking/stress-ng:latest
+        resources:
+          requests:
+            cpu: 300m
+            memory: 100Mi
+          limits:
+            cpu: 600m
+            memory: 200Mi
+        command: ["stress-ng"]
+        args: ["--cpu", "4", "--timeout", "600s"]
+      restartPolicy: Never
+  backoffLimit: 0

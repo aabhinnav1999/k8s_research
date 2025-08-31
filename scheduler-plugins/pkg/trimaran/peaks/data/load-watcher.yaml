@@ -1,0 +1,102 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: loadwatcher
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: load-watcher-sa
+  namespace: loadwatcher
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: load-watcher-cluster-role
+rules:
+- apiGroups: [""]
+  resources:
+  - pods
+  - nodes
+  - namespaces
+  - persistentvolumes
+  - persistentvolumeclaims
+  - replicationcontrollers
+  - configmaps
+  verbs: ["get", "list", "watch"]
+- apiGroups: ["apps"]
+  resources:
+  - replicasets
+  - statefulsets
+  verbs: ["get", "list", "watch"]
+- apiGroups: ["storage.k8s.io"]
+  resources:
+  - csidrivers
+  - csinodes
+  - storageclasses
+  - csistoragecapacities
+  verbs: ["get", "list", "watch"]
+- apiGroups: ["policy"]
+  resources:
+  - poddisruptionbudgets
+  verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: load-watcher-cluster-role-binding
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: load-watcher-cluster-role
+subjects:
+- kind: ServiceAccount
+  name: load-watcher-sa
+  namespace: loadwatcher
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: load-watcher-deployment
+  namespace: loadwatcher
+  labels:
+    app: load-watcher
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: load-watcher
+  template:
+    metadata:
+      labels:
+        app: load-watcher
+    spec:
+      # This line is crucial! It tells the pod to use the ServiceAccount we created.
+      serviceAccountName: load-watcher-sa
+      containers:
+      - name: load-watcher
+        image: aabhinnavdocker/scheduler:arm64_v2
+        env:
+        - name: METRICS_PROVIDER_NAME
+          value: Prometheus
+        - name: METRICS_PROVIDER_ADDRESS
+          value:  "http://10.43.135.140:9090"
+        ports:
+        - containerPort: 2020
+---
+apiVersion: v1
+kind: Service
+metadata:
+  namespace: loadwatcher
+  name: load-watcher
+  labels:
+    app: load-watcher
+spec:
+  type: ClusterIP
+  ports:
+  - name: http
+    port: 2020
+    targetPort: 2020
+    protocol: TCP
+  selector:
+    app: load-watcher
