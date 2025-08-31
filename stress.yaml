@@ -54,3 +54,4 @@ spec:
       nodeSelector:
         kubernetes.io/os: linux
       restartPolicy: Always
+
